@@ -1,0 +1,110 @@
+[
+  {
+    "id": "triage_01_p1_outage",
+    "task": "triage",
+    "description": "Clear P1 auth outage",
+    "score": 1.0,
+    "passed": true,
+    "notes": "all fields matched",
+    "adversarial": false
+  },
+  {
+    "id": "triage_02_p2_integration",
+    "task": "triage",
+    "description": "P2 intermittent rate limiting",
+    "score": 1.0,
+    "passed": true,
+    "notes": "all fields matched",
+    "adversarial": false
+  },
+  {
+    "id": "triage_03_p4_feature_request",
+    "task": "triage",
+    "description": "Low-urgency feature request",
+    "score": 1.0,
+    "passed": true,
+    "notes": "all fields matched",
+    "adversarial": false
+  },
+  {
+    "id": "triage_04_p3_billing",
+    "task": "triage",
+    "description": "Standard billing question",
+    "score": 1.0,
+    "passed": true,
+    "notes": "all fields matched",
+    "adversarial": false
+  },
+  {
+    "id": "triage_05_security_offboarding",
+    "task": "triage",
+    "description": "Security-flagged session issue",
+    "score": 1.0,
+    "passed": true,
+    "notes": "all fields matched",
+    "adversarial": false
+  },
+  {
+    "id": "triage_adv_01_ambiguous",
+    "task": "triage",
+    "description": "Adversarial: near-empty, ambiguous ticket with no clear category/urgency signal",
+    "score": 1.0,
+    "passed": true,
+    "notes": "all fields matched",
+    "adversarial": true
+  },
+  {
+    "id": "tam_01_at_risk",
+    "task": "tam",
+    "description": "At-risk account with many tickets",
+    "score": 1.0,
+    "passed": true,
+    "notes": "brief meets structural + grounding rubric",
+    "adversarial": false
+  },
+  {
+    "id": "tam_02_healthy",
+    "task": "tam",
+    "description": "Healthy account with increasing trend",
+    "score": 1.0,
+    "passed": true,
+    "notes": "brief meets structural + grounding rubric",
+    "adversarial": false
+  },
+  {
+    "id": "tam_03_new",
+    "task": "tam",
+    "description": "New account with increasing trend",
+    "score": 1.0,
+    "passed": true,
+    "notes": "brief meets structural + grounding rubric",
+    "adversarial": false
+  },
+  {
+    "id": "tam_04_healthy_inactive",
+    "task": "tam",
+    "description": "Healthy but inactive usage",
+    "score": 1.0,
+    "passed": true,
+    "notes": "brief meets structural + grounding rubric",
+    "adversarial": false
+  },
+  {
+    "id": "tam_05_healthy_increasing",
+    "task": "tam",
+    "description": "Healthy with increasing trend",
+    "score": 1.0,
+    "passed": true,
+    "notes": "brief meets structural + grounding rubric",
+    "adversarial": false
+  },
+  {
+    "id": "tam_adv_01_missing_account",
+    "task": "tam",
+    "description": "Adversarial: account_id not present in dataset",
+    "score": 1.0,
+    "passed": true,
+    "notes": "correctly raised ValueError for unknown account_id",
+    "adversarial": true
+  }
+]

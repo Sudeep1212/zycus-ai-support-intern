@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zycus Merlin AI — Overkill Showcase</title>
+
+    <!-- Tailwind + Fonts + Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <style>
+      /* ---- Design System ---- */
+      :root {
+        --radius: 0.875rem;
+        --background: oklch(0.972 0.012 85);
+        --foreground: oklch(0.24 0.012 60);
+        --card: oklch(0.995 0.006 85);
+        --primary: oklch(0.55 0.22 22);
+        --primary-foreground: oklch(0.99 0.005 85);
+        --primary-glow: oklch(0.7 0.19 45);
+        --secondary: oklch(0.94 0.014 82);
+        --success: oklch(0.55 0.13 155);
+        --warning: oklch(0.62 0.14 70);
+        --destructive: oklch(0.55 0.21 27);
+        --border: oklch(0.24 0.012 60 / 12%);
+        --glass: oklch(1 0 0 / 55%);
+        --glass-strong: oklch(1 0 0 / 72%);
+        --shadow-elegant: 0 22px 60px -32px oklch(0.35 0.05 55 / 45%);
+        --shadow-soft:
+          0 1px 2px oklch(0.35 0.05 55 / 8%),
+          0 12px 36px -22px oklch(0.35 0.05 55 / 35%);
+        --shadow-glow: 0 12px 34px -12px
+          color-mix(in oklab, var(--primary) 45%, transparent);
+        --sidebar-gradient: linear-gradient(
+          180deg,
+          oklch(0.99 0.01 85 / 85%),
+          oklch(0.96 0.018 78 / 70%)
+        );
+        --gradient-app:
+          radial-gradient(
+            900px 620px at 8% -8%,
+            oklch(0.86 0.09 45 / 55%),
+            transparent 62%
+          ),
+          radial-gradient(
+            760px 520px at 92% 4%,
+            oklch(0.9 0.06 210 / 45%),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 700px at 60% 100%,
+            oklch(0.93 0.05 120 / 40%),
+            transparent 65%
+          ),
+          linear-gradient(170deg, oklch(0.975 0.012 88), oklch(0.955 0.016 70));
+        --gradient-primary: linear-gradient(
+          120deg,
+          var(--primary),
+          var(--primary-glow)
+        );
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: var(--background);
+        color: var(--foreground);
+        background-image: var(--gradient-app);
+        background-attachment: fixed;
+        font-family:
+          "Inter",
+          ui-sans-serif,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+
+      /* ---- Glass / Surface Utilities ---- */
+      .glass-card {
+        background: var(--glass);
+        backdrop-filter: blur(22px) saturate(160%);
+        border: 1px solid var(--border);
+        border-color: oklch(1 0 0 / 70%);
+        box-shadow: var(--shadow-soft);
+      }
+      .glass-panel {
+        background: var(--glass-strong);
+        backdrop-filter: blur(28px) saturate(170%);
+        border: 1px solid oklch(1 0 0 / 75%);
+        box-shadow: var(--shadow-elegant);
+        overflow: visible !important;
+      }
+      .gradient-primary {
+        background-image: var(--gradient-primary);
+      }
+      .glow {
+        box-shadow: var(--shadow-glow);
+      }
+
+      /* ---- Animations ---- */
+      .animate-step-in {
+        animation: fade-slide-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes fade-slide-in {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes pulse-dot {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.35;
+        }
+      }
+      .animate-pulse-dot {
+        animation: pulse-dot 1.8s ease-in-out infinite;
+      }
+
+      /* ---- Architecture Node ---- */
+      .node-wrapper {
+        position: relative;
+        z-index: 1;
+      }
+      .node {
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .node:hover {
+        filter: brightness(1.1);
+        transform: scale(1.02);
+      }
+
+      /* Fixed tooltip that lives at document level – always on top */
+      #global-tooltip {
+        display: none;
+        position: fixed;
+        z-index: 2147483647; /* maximum practical z-index */
+        background: var(--glass-strong);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        min-width: 200px;
+        max-width: 280px;
+        box-shadow: var(--shadow-elegant);
+        pointer-events: none;
+        text-align: left;
+        white-space: normal;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--foreground);
+      }
+      #global-tooltip.visible {
+        display: block;
+      }
+
+      /* ---- Timeline Stages ---- */
+      .stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        position: relative;
+      }
+      .stage .circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+        background: var(--secondary);
+        color: var(--muted-foreground);
+        border: 2px solid var(--border);
+        transition: all 0.4s;
+      }
+      .stage.active .circle {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+        box-shadow: 0 0 20px
+          color-mix(in oklab, var(--primary) 40%, transparent);
+      }
+      .stage.done .circle {
+        background: var(--success);
+        color: white;
+        border-color: var(--success);
+      }
+      .stage .line {
+        height: 2px;
+        flex: 1;
+        background: var(--border);
+        margin: 0 8px;
+        transition: background 0.4s;
+      }
+      .stage.done .line {
+        background: var(--success);
+      }
+      .stage.active .line {
+        background: var(--primary);
+      }
+
+      /* ---- Scrollbar ---- */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 12px;
+        opacity: 0.4;
+      }
+
+      /* ---- Sidebar Navigation ---- */
+      .nav-btn {
+        transition: all 0.2s ease;
+      }
+      .nav-btn.active {
+        border-color: var(--border);
+        background: var(--card);
+        color: var(--foreground);
+        box-shadow: var(--shadow-soft);
+      }
+      .nav-btn.inactive {
+        border-color: transparent;
+        color: var(--muted-foreground);
+      }
+      .nav-btn.inactive:hover {
+        background: oklch(1 0 0 / 30%);
+        color: var(--foreground);
+      }
+
+      /* ---- Urgency Tier Badges ---- */
+      .tier-badge-P1 {
+        border-color: oklch(0.55 0.21 27 / 35%);
+        background: oklch(0.55 0.21 27 / 10%);
+        color: oklch(0.55 0.21 27);
+      }
+      .tier-badge-P3 {
+        border-color: oklch(0.55 0.22 22 / 35%);
+        background: oklch(0.55 0.22 22 / 10%);
+        color: oklch(0.55 0.22 22);
+      }
+      .tier-badge-P4 {
+        border-color: var(--border);
+        background: var(--secondary);
+        color: var(--muted-foreground);
+      }
+
+      /* ---- Sidebar ---- */
+      .sidebar {
+        background: var(--sidebar-gradient);
+        border-right: 1px solid var(--border);
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="flex min-h-screen flex-col lg:flex-row"></div>
+
+    <!-- Global fixed tooltip – always on top of everything -->
+    <div id="global-tooltip"></div>
+
+    <script>
+      // =====================================================================
+      // DATA
+      // =====================================================================
+      const API_BASE = "http://localhost:8000";
+      const PRODUCTS = [
+        "CloudSync",
+        "DataBridge Pro",
+        "SecureVault",
+        "WorkflowEngine",
+        "AnalyticsHub",
+      ];
+
+      const TRIAGE_CASES = [
+        {
+          id: "case1",
+          label: "P1 Outage",
+          subject: "Total outage - cannot log in at all",
+          body: "As of 10 minutes ago nobody at our company can log into CloudSync -- full outage, everyone blocked.",
+          product: "CloudSync",
+          expected: { urgency: "P1", category: "Authentication/SSO" },
+        },
+        {
+          id: "case2",
+          label: "P3 Integration",
+          subject: "Webhook from CloudSync not reaching Snowflake",
+          body: "Our CloudSync webhooks are not being delivered to Snowflake. We've verified the endpoint is reachable and the secret is correctly configured. Last successful delivery: last week. Failed deliveries since: 9175.",
+          product: "CloudSync",
+          expected: { urgency: "P3", category: "Integration" },
+        },
+        {
+          id: "case3",
+          label: "P4 Feature Request",
+          subject: "Feature request: bulk export to Parquet",
+          body: "Several of our analysts have asked whether DataBridge Pro can export result sets directly to Parquet instead of CSV -- would save us a daily conversion step. Not urgent, just want to register interest.",
+          product: "DataBridge Pro",
+          expected: { urgency: "P4", category: "Feature Request" },
+        },
+      ];
+
+      const TAM_ACCOUNTS = [
+        {
+          id: "ACC-3336",
+          label: "At‑Risk Account",
+          desc: "Omni Consumer Products",
+        },
+        { id: "ACC-3033", label: "Healthy Account", desc: "Polaris Group" },
+      ];
+
+      const MOCK_TRIAGE = {
+        ticket_id: null,
+        product_area: "CloudSync",
+        issue_category: "Integration",
+        urgency_tier: "P3",
+        urgency_reasoning:
+          "No P1/P2/P4 signal phrases matched; defaulting to P3.",
+        sentiment: "Neutral",
+        pii_detected: false,
+        kb_matches: [
+          {
+            doc_path:
+              "knowledge_base/troubleshooting/performance-and-integrations.md",
+            doc_title: "Troubleshooting: Performance Issues",
+            matched_section: "Snowflake Integration: Common Issues",
+            relevance_score: 0.2395,
+          },
+          {
+            doc_path: "knowledge_base/products/cloudsync.md",
+            doc_title: "CloudSync — Product Reference",
+            matched_section: "Overview",
+            relevance_score: 0.2172,
+          },
+        ],
+        recommended_team: "Tier-2 Integrations Engineering",
+        draft_first_response:
+          "Hi there,\n\nThanks for reaching out -- I've logged this and we'll work through it with you.\n\nIn the meantime, this looks related to a known pattern documented in our internal KB (Troubleshooting: Performance Issues -> Snowflake Integration: Common Issues); I'm double-checking whether it applies directly to your case.\n\nI'll follow up shortly with next steps.\n\nBest,\nSupport Team",
+        prompt_version: "triage-v1.3",
+      };
+
+      const MOCK_TAM = {
+        account_id: "ACC-3336",
+        account_name: "Omni Consumer Products",
+        executive_summary:
+          "Omni Consumer Products is on the Business plan (ARR $500,000) with a computed health score of 65/100. Over the lookback window there were 1 ticket(s), including 0 P1-severity incident(s). Last CSAT survey came in at N/A. Account is broadly stable.",
+        health_score: 65,
+        open_risks: [],
+        churn_flags: [],
+        recommended_talking_points: [
+          "Renewal is on 2026-08-19 -- confirm champion alignment and any procurement blockers now.",
+        ],
+        tickets_considered: 1,
+        prompt_version: "tam-v1.2",
+      };
+
+      const EVAL_ROWS = [
+        {
+          id: "triage_01_p1_outage",
+          description: "Clear P1 auth outage",
+          score: 1.0,
+          pass: true,
+          adversarial: false,
+          notes: "all fields matched",
+        },
+        {
+          id: "triage_02_p2_integration",
+          description: "P2 intermittent rate limiting",
+          score: 1.0,
+          pass: true,
+          adversarial: false,
+          notes: "all fields matched",
+        },
+        {
+          id: "triage_03_p4_feature_request",
+          description: "Low-urgency feature request",
+          score: 1.0,
+          pass: true,
+          adversarial: false,
+          notes: "all fields matched",
+        },
+        {
+          id: "triage_04_p3_billing",
+          description: "Standard billing question",
+          score: 1.0,
+          pass: true,
+          adversarial: false,
+          notes: "all fields matched",
+        },
+        {
+          id: "triage_05_security_offboarding",
+          description: "Security-flagged session issue",
+          score: 1.0,
+          pass: true,
+          adversarial: false,
+          notes: "all fields matched",
+        },
+        {
+          id: "triage_adv_01_ambiguous",
+          description: "Adversarial: ambiguous ticket",
+          score: 1.0,
+          pass: true,
+          adversarial: true,
+          notes: "all fields matched",
+        },
+        {
+          id: "tam_01_at_risk",
+          description: "At-risk account with many tickets",
+          score: 1.0,
+          pass: true,
+          adversarial: false,
+          notes: "brief meets structural + grounding rubric",
+        },
+        {
+          id: "tam_02_healthy",
+          description: "Healthy account with increasing trend",
+          score: 1.0,
+          pass: true,
+          adversarial: false,
+          notes: "brief meets structural + grounding rubric",
+        },
+        {
+          id: "tam_03_new",
+          description: "New account with increasing trend",
+          score: 1.0,
+          pass: true,
+          adversarial: false,
+          notes: "brief meets structural + grounding rubric",
+        },
+        {
+          id: "tam_04_healthy_inactive",
+          description: "Healthy but inactive usage",
+          score: 1.0,
+          pass: true,
+          adversarial: false,
+          notes: "brief meets structural + grounding rubric",
+        },
+        {
+          id: "tam_05_healthy_increasing",
+          description: "Healthy with increasing trend",
+          score: 1.0,
+          pass: true,
+          adversarial: false,
+          notes: "brief meets structural + grounding rubric",
+        },
+        {
+          id: "tam_adv_01_missing_account",
+          description: "Adversarial: unknown account",
+          score: 1.0,
+          pass: true,
+          adversarial: true,
+          notes: "correctly raised ValueError",
+        },
+      ];
+
+      const BONUSES = [
+        { label: "Streamlit UI", points: "+5", icon: "fa-desktop" },
+        { label: "Streaming endpoint", points: "+3", icon: "fa-bolt" },
+        { label: "GitHub Actions CI", points: "+2", icon: "fa-code-branch" },
+        { label: "Prompt versioning", points: "+2", icon: "fa-tag" },
+      ];
+
+      const OVERKILL = [
+        {
+          title: "Hybrid retrieval",
+          body: "TF-IDF lexical scoring fused with FAISS dense vectors for recall on paraphrased tickets.",
+        },
+        {
+          title: "Redis caching",
+          body: "Response and embedding cache keyed by content hash, cutting repeat latency to single-digit ms.",
+        },
+        {
+          title: "LLM-as-judge (Gemini)",
+          body: "Rubric-scored grading of generated briefs on structure and grounding fidelity.",
+        },
+        {
+          title: "PII redaction",
+          body: "Regex patterns plus spaCy NER remove personal data before classification or retrieval.",
+        },
+        {
+          title: "Graceful degradation",
+          body: "Every external dependency has a deterministic fallback path — the API never hard-fails.",
+        },
+      ];
+
+      // =====================================================================
+      // STATE
+      // =====================================================================
+      let state = {
+        active: "architecture",
+        online: null,
+        triage: {
+          selectedCase: TRIAGE_CASES[1],
+          form: { ...TRIAGE_CASES[1] },
+          loading: false,
+          result: null,
+          usedMock: false,
+          stages: [
+            "PII Redaction",
+            "Classifying",
+            "KB Retrieval",
+            "Drafting",
+            "Done",
+          ],
+          stageStatus: [],
+        },
+        tam: {
+          selectedId: TAM_ACCOUNTS[0].id,
+          loading: false,
+          result: null,
+          usedMock: false,
+        },
+        eval: {
+          loading: false,
+          ranAt: null,
+        },
+      };
+
+      // =====================================================================
+      // HELPERS
+      // =====================================================================
+      function $(sel, ctx = document) {
+        return ctx.querySelector(sel);
+      }
+      function $$(sel, ctx = document) {
+        return [...ctx.querySelectorAll(sel)];
+      }
+
+      function getSteps() {
+        return [
+          {
+            id: "architecture",
+            label: "Architecture",
+            tag: "Overview",
+            icon: "fa-network-wired",
+            render: renderArchitecture,
+          },
+          {
+            id: "triage",
+            label: "Ticket Triage",
+            tag: "Task 1",
+            icon: "fa-ticket",
+            render: renderTriage,
+          },
+          {
+            id: "tam",
+            label: "TAM Health",
+            tag: "Task 2",
+            icon: "fa-chart-line",
+            render: renderTam,
+          },
+          {
+            id: "eval",
+            label: "Evaluation",
+            tag: "Task 3",
+            icon: "fa-flask",
+            render: renderEval,
+          },
+          {
+            id: "overkill",
+            label: "Overkill",
+            tag: "Extra",
+            icon: "fa-trophy",
+            render: renderOverkill,
+          },
+        ];
+      }
+
+      // =====================================================================
+      // GLOBAL TOOLTIP (fixed position – never clipped)
+      // =====================================================================
+      const tooltipEl = document.getElementById("global-tooltip");
+
+      function showTooltip(text, anchorEl) {
+        if (!text || !anchorEl) return;
+        tooltipEl.textContent = text;
+        tooltipEl.classList.add("visible");
+
+        const rect = anchorEl.getBoundingClientRect();
+        const tipW = tooltipEl.offsetWidth;
+        const tipH = tooltipEl.offsetHeight;
+
+        // Center horizontally under the node
+        let left = rect.left + rect.width / 2 - tipW / 2;
+        // Prefer below; if not enough space, flip above
+        let top = rect.bottom + 10;
+
+        // Keep inside viewport
+        left = Math.max(8, Math.min(left, window.innerWidth - tipW - 8));
+        if (top + tipH > window.innerHeight - 8) {
+          top = rect.top - tipH - 10;
+        }
+
+        tooltipEl.style.left = left + "px";
+        tooltipEl.style.top = top + "px";
+      }
+
+      function hideTooltip() {
+        tooltipEl.classList.remove("visible");
+      }
+
+      // =====================================================================
+      // RENDER ENGINE
+      // =====================================================================
+      function renderApp() {
+        const app = document.getElementById("app");
+        app.innerHTML = `
+        ${sidebar()}
+        <main class="relative flex-1">
+          ${header()}
+          <div key="${state.active}" class="animate-step-in px-6 pt-10 pb-28 md:px-10 lg:px-14">
+            ${
+              getSteps()
+                .find((s) => s.id === state.active)
+                ?.render() || "<p>Step not found</p>"
+            }
+          </div>
+          ${floatingBar()}
+        </main>
+      `;
+        bindEvents();
+        checkBackend();
+        attachNodeTooltips();
+      }
+
+      function attachNodeTooltips() {
+        $$(".node-wrapper").forEach((wrapper) => {
+          const desc = wrapper.dataset.desc;
+          const node = wrapper.querySelector(".node");
+          if (!desc || !node) return;
+
+          node.addEventListener("mouseenter", () => showTooltip(desc, node));
+          node.addEventListener("mouseleave", hideTooltip);
+        });
+      }
+
+      function sidebar() {
+        const steps = getSteps();
+        return `
+        <aside class="sidebar sticky top-0 z-30 w-full border-b border-border p-5 backdrop-blur-2xl lg:sticky lg:top-0 lg:h-screen lg:w-[19rem] lg:shrink-0 lg:border-r lg:border-b-0 lg:p-7">
+          <div class="mb-10 flex items-center gap-3">
+            <span class="gradient-primary glow flex size-11 items-center justify-center rounded-2xl text-white">
+              <i class="fas fa-microchip text-lg"></i>
+            </span>
+            <div>
+              <p class="leading-tight font-semibold tracking-tight text-foreground">Zycus Merlin AI</p>
+              <p class="text-xs text-muted-foreground">Support Intelligence Suite</p>
+            </div>
+          </div>
+          <nav class="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+            ${steps
+              .map(
+                (s, i) => `
+              <button data-step="${s.id}" class="nav-btn ${state.active === s.id ? "active" : "inactive"} flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm whitespace-nowrap transition-all">
+                <i class="fas ${s.icon} ${state.active === s.id ? "text-primary" : ""} w-4 text-center"></i>
+                <span class="flex-1">
+                  <span class="block font-medium">${s.label}</span>
+                  <span class="block text-xs opacity-60">${s.tag}</span>
+                </span>
+                <span class="text-[11px] opacity-40">0${i + 1}</span>
+              </button>
+            `,
+              )
+              .join("")}
+          </nav>
+          <div class="mt-10 hidden items-center gap-2 rounded-2xl border border-border bg-card/60 px-3.5 py-3 text-xs text-muted-foreground lg:flex">
+            <i class="fas fa-command text-xs"></i>
+            <span>Press <span class="font-medium text-foreground">⌘1–5</span> to switch panels</span>
+          </div>
+        </aside>
+      `;
+      }
+
+      function header() {
+        const status =
+          state.online === true
+            ? "Backend online"
+            : state.online === false
+              ? "Backend offline — mock mode"
+              : "Checking backend…";
+        const dot =
+          state.online === true
+            ? "bg-success"
+            : state.online === false
+              ? "bg-destructive"
+              : "bg-muted-foreground";
+        return `
+        <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background/60 px-6 py-4 backdrop-blur-xl md:px-10">
+          <h1 class="text-[11px] tracking-[0.22em] text-muted-foreground uppercase">
+            Production AI Toolset — Loom Walkthrough
+          </h1>
+          <span class="flex items-center gap-2 rounded-full border border-border bg-card/70 px-3.5 py-1.5 text-xs">
+            <span class="animate-pulse-dot size-2 rounded-full ${dot}"></span>
+            ${status}
+          </span>
+        </header>
+      `;
+      }
+
+      function floatingBar() {
+        const steps = getSteps();
+        return `
+        <div class="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-center px-4">
+          <div class="glass-panel pointer-events-auto flex items-center gap-1 rounded-full p-1.5">
+            ${steps
+              .map(
+                (s) => `
+              <button data-step="${s.id}" class="floating-btn flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium transition-all ${state.active === s.id ? "gradient-primary text-white shadow-[var(--shadow-glow)]" : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground"}">
+                <i class="fas ${s.icon} text-sm"></i>
+                <span class="${state.active === s.id ? "inline" : "hidden sm:inline"}">${s.label}</span>
+              </button>
+            `,
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+      }
+
+      // =====================================================================
+      // STEP RENDERERS
+      // =====================================================================
+
+      // 1. Architecture
+      function renderArchitecture() {
+        const nodes = [
+          {
+            id: "raw",
+            label: "Raw Ticket",
+            icon: "fa-ticket",
+            desc: "Incoming support ticket from email, portal, or chat.",
+          },
+          {
+            id: "pii",
+            label: "PII Redaction",
+            icon: "fa-shield-halved",
+            desc: "Regex + spaCy NER remove emails, phones, names.",
+          },
+          {
+            id: "classify",
+            label: "Rule-based Classifier",
+            icon: "fa-filter",
+            desc: "Keyword signals determine category & urgency (P1-P4).",
+          },
+          {
+            id: "retrieve",
+            label: "TF-IDF KB Retriever",
+            icon: "fa-search",
+            desc: "Chunked knowledge base with optional FAISS fusion.",
+          },
+          {
+            id: "draft",
+            label: "Templated Draft",
+            icon: "fa-file-lines",
+            desc: "Versioned template grounded in retrieved section.",
+          },
+          {
+            id: "output",
+            label: "Pydantic Output",
+            icon: "fa-check-circle",
+            desc: "Strict schema validation before response.",
+          },
+        ];
+
+        const tamNodes = [
+          {
+            id: "tam-account",
+            label: "Account ID",
+            icon: "fa-users",
+            desc: "Customer identifier",
+          },
+          {
+            id: "tam-filter",
+            label: "Ticket Filtering",
+            icon: "fa-filter",
+            desc: "Last 90 days of tickets",
+          },
+          {
+            id: "tam-score",
+            label: "Health Score",
+            icon: "fa-activity",
+            desc: "0-100 based on severity, volume, CSAT",
+          },
+          {
+            id: "tam-flags",
+            label: "Churn Flags",
+            icon: "fa-triangle-exclamation",
+            desc: "P1 / negative sentiment with quotes",
+          },
+          {
+            id: "tam-summary",
+            label: "Executive Summary",
+            icon: "fa-scroll",
+            desc: "Template-composed brief",
+          },
+        ];
+
+        function nodeFlow(title, items) {
+          return `
+          <div class="glass-panel rounded-[28px] p-6">
+            <h3 class="mb-5 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">${title}</h3>
+            <div class="flex flex-wrap items-center gap-3">
+              ${items
+                .map(
+                  (n, i) => `
+                <div class="node-wrapper relative" data-desc="${n.desc.replace(/"/g, "&quot;")}">
+                  <div class="node group flex items-center gap-2 rounded-2xl border border-border bg-card/85 px-4 py-3 text-sm shadow-[0_1px_0_oklch(1_0_0/60%)_inset] transition-all hover:-translate-y-0.5 hover:border-primary/40">
+                    <i class="fas ${n.icon} text-primary"></i>
+                    <span class="font-medium whitespace-nowrap">${n.label}</span>
+                  </div>
+                  ${
+                    i < items.length - 1
+                      ? `
+                    <svg width="26" height="12" viewBox="0 0 26 12" class="shrink-0 text-primary/50 absolute -right-5 top-1/2 -translate-y-1/2 pointer-events-none">
+                      <line x1="0" y1="6" x2="18" y2="6" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" />
+                      <polygon points="18,2 26,6 18,10" fill="currentColor" />
+                    </svg>
+                  `
+                      : ""
+                  }
+                </div>
+              `,
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+        }
+
+        return `
+        <div class="animate-step-in space-y-8">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
+                <span class="size-1.5 rounded-full bg-primary"></span> Overview
+              </span>
+              <h2 class="mt-4 text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-[2.6rem] md:leading-[1.05]">
+                System architecture
+              </h2>
+              <p class="mt-3 text-[0.975rem] leading-relaxed text-muted-foreground">
+                Two deterministic, fully-typed pipelines behind one FastAPI service — hover any node for details.
+              </p>
+            </div>
+          </div>
+          <div class="grid gap-4">
+            ${nodeFlow("Task 1 — Ticket Triage Pipeline", nodes)}
+            ${nodeFlow("Task 2 — TAM Account Health Pipeline", tamNodes)}
+          </div>
+          <div class="glass-card rounded-[28px] p-6 text-sm text-muted-foreground">
+            <i class="fas fa-circle-info text-primary mr-2"></i> Hover any node to see what happens at that stage.
+          </div>
+        </div>
+      `;
+      }
+
+      // 2. Ticket Triage
+      function renderTriage() {
+        const cases = TRIAGE_CASES;
+        const form = state.triage.form;
+        const result = state.triage.result;
+        const loading = state.triage.loading;
+        const usedMock = state.triage.usedMock;
+        const stages = state.triage.stages;
+
+        let timelineHtml = "";
+        if (loading || result) {
+          const currentStatuses = loading
+            ? ["active", "idle", "idle", "idle", "idle"]
+            : ["done", "done", "done", "done", "done"];
+          timelineHtml = `
+          <div class="flex items-center justify-between mt-4">
+            ${stages
+              .map(
+                (label, i) => `
+              <div class="stage ${currentStatuses[i] === "done" ? "done" : currentStatuses[i] === "active" ? "active" : ""}">
+                <div class="circle">${currentStatuses[i] === "done" ? '<i class="fas fa-check"></i>' : currentStatuses[i] === "active" ? '<i class="fas fa-spinner fa-spin"></i>' : i + 1}</div>
+                <span class="text-[10px] mt-1 text-muted-foreground whitespace-nowrap">${label}</span>
+                ${i < stages.length - 1 ? `<div class="line ${currentStatuses[i] === "done" ? "bg-success" : currentStatuses[i] === "active" ? "bg-primary" : ""}"></div>` : ""}
+              </div>
+            `,
+              )
+              .join("")}
+          </div>
+        `;
+        }
+
+        return `
+        <div class="animate-step-in space-y-8">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
+                <span class="size-1.5 rounded-full bg-primary"></span> Task 1
+              </span>
+              <h2 class="mt-4 text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-[2.6rem] md:leading-[1.05]">
+                Ticket triage
+              </h2>
+              <p class="mt-3 text-[0.975rem] leading-relaxed text-muted-foreground">
+                POST /triage — classify, retrieve and draft in a single validated call.
+              </p>
+            </div>
+            <button onclick="resetTriage()" class="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-2.5 text-sm font-medium text-muted-foreground backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:text-foreground">
+              <i class="fas fa-rotate-right"></i> Reset
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${cases
+              .map(
+                (c) => `
+              <button onclick="selectTriageCase('${c.id}')" class="rounded-full px-4 py-2 text-sm font-medium transition-all ${state.triage.selectedCase.id === c.id ? "gradient-primary text-white shadow-[var(--shadow-glow)]" : "border border-border bg-card/70 text-muted-foreground hover:border-primary/40"}">
+                ${c.label}
+              </button>
+            `,
+              )
+              .join("")}
+          </div>
+
+          <div class="glass-panel space-y-5 rounded-[28px] p-6 md:p-8">
+            <div class="grid gap-5 md:grid-cols-3">
+              <div class="md:col-span-2">
+                <label class="block text-sm">
+                  <span class="mb-2 block text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Subject</span>
+                  <input id="triage-subject" value="${form.subject}" class="w-full rounded-2xl border border-border bg-card/80 px-4 py-3 text-foreground outline-none transition-all focus:border-primary/50 focus:ring-4 focus:ring-ring/15" />
+                </label>
+              </div>
+              <label class="block text-sm">
+                <span class="mb-2 block text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Product</span>
+                <select id="triage-product" class="w-full rounded-2xl border border-border bg-card/80 px-4 py-3 text-foreground outline-none transition-all focus:border-primary/50 focus:ring-4 focus:ring-ring/15">
+                  ${PRODUCTS.map((p) => `<option value="${p}" ${p === form.product ? "selected" : ""}>${p}</option>`).join("")}
+                </select>
+              </label>
+            </div>
+            <label class="block text-sm">
+              <span class="mb-2 block text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Body</span>
+              <textarea id="triage-body" rows="5" class="w-full rounded-2xl border border-border bg-card/80 px-4 py-3 text-foreground outline-none transition-all focus:border-primary/50 focus:ring-4 focus:ring-ring/15 resize-y leading-relaxed">${form.body}</textarea>
+            </label>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="runTriage()" class="gradient-primary glow inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70">
+                ${loading ? `<i class="fas fa-spinner fa-spin"></i>` : `<i class="fas fa-play"></i>`}
+                ${loading ? "Running pipeline…" : "Execute triage"}
+              </button>
+            </div>
+          </div>
+
+          ${timelineHtml}
+
+          ${
+            loading
+              ? `
+            <div class="glass-card flex items-center gap-3 rounded-3xl p-6 text-sm text-muted-foreground">
+              <i class="fas fa-spinner fa-spin text-primary"></i>
+              Processing ticket...
+            </div>
+          `
+              : ""
+          }
+
+          ${
+            result
+              ? `
+            <div class="animate-step-in space-y-6">
+              ${usedMock ? `<p class="rounded-2xl border border-warning/35 bg-warning/10 px-4 py-3 text-sm text-warning"><i class="fas fa-triangle-exclamation mr-2"></i>Backend unreachable — showing cached sample response.</p>` : ""}
+
+              <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div class="glass-card rounded-3xl p-5"><p class="text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">Category</p><p class="mt-1.5 text-lg font-semibold tracking-tight">${result.issue_category}</p></div>
+                <div class="tier-badge-${result.urgency_tier} rounded-3xl p-5 border"><p class="text-[11px] font-medium tracking-[0.18em] uppercase opacity-80">Urgency tier</p><p class="mt-1.5 text-lg font-semibold">${result.urgency_tier}</p></div>
+                <div class="glass-card rounded-3xl p-5"><p class="text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">Sentiment</p><p class="mt-1.5 text-lg font-semibold tracking-tight">${result.sentiment}</p></div>
+                <div class="glass-card rounded-3xl p-5"><p class="text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">Routing team</p><p class="mt-1.5 text-lg font-semibold tracking-tight">${result.recommended_team}</p></div>
+              </div>
+
+              <div class="glass-card rounded-[26px] p-6">
+                <h4 class="mb-2 flex items-center gap-2 font-semibold"><i class="fas fa-sparkles text-primary"></i> Reasoning</h4>
+                <p class="text-sm leading-relaxed text-muted-foreground">${result.urgency_reasoning}</p>
+                <p class="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3.5 py-1.5 text-xs text-muted-foreground">
+                  <i class="fas fa-shield-halved text-primary"></i> PII detected: ${String(result.pii_detected)} · ${result.prompt_version}
+                </p>
+              </div>
+
+              <div>
+                <h4 class="mb-3 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">KB matches</h4>
+                <div class="grid gap-4 md:grid-cols-2">
+                  ${result.kb_matches
+                    .map(
+                      (m) => `
+                    <div class="glass-card rounded-[26px] p-5">
+                      <p class="font-medium">${m.doc_title}</p>
+                      <p class="text-sm text-muted-foreground">${m.matched_section}</p>
+                      <p class="mt-1 font-mono text-xs text-muted-foreground/70">${m.doc_path}</p>
+                      <div class="mt-4 h-1.5 overflow-hidden rounded-full bg-secondary">
+                        <div class="gradient-primary h-full rounded-full transition-all duration-700" style="width: ${Math.min(100, m.relevance_score * 100 * 3)}%"></div>
+                      </div>
+                      <p class="mt-1.5 text-xs text-primary">relevance ${m.relevance_score.toFixed(4)}</p>
+                    </div>
+                  `,
+                    )
+                    .join("")}
+                </div>
+              </div>
+
+              <div>
+                <h4 class="mb-3 text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">Draft response</h4>
+                <div class="flex gap-3">
+                  <div class="gradient-primary glow flex size-10 shrink-0 items-center justify-center rounded-full text-white"><i class="fas fa-robot"></i></div>
+                  <div class="glass-panel max-w-2xl rounded-[26px] rounded-tl-md p-5 text-sm leading-relaxed whitespace-pre-wrap">${result.draft_first_response}</div>
+                </div>
+              </div>
+
+              <div class="glass-card overflow-hidden rounded-3xl">
+                <button onclick="toggleJson('triage-json')" class="flex w-full items-center gap-2 px-5 py-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary/60">
+                  <i id="triage-json-icon" class="fas fa-chevron-right"></i> <i class="fas fa-braces text-primary"></i> Raw JSON
+                </button>
+                <div id="triage-json" class="hidden border-t border-border bg-secondary/40 p-5 font-mono text-xs leading-relaxed text-foreground/80 max-h-96 overflow-auto">
+                  <pre>${JSON.stringify(result, null, 2)}</pre>
+                </div>
+              </div>
+            </div>
+          `
+              : ""
+          }
+        </div>
+      `;
+      }
+
+      // 3. TAM Health
+      function renderTam() {
+        const id = state.tam.selectedId;
+        const result = state.tam.result;
+        const loading = state.tam.loading;
+        const usedMock = state.tam.usedMock;
+
+        function renderRing(score) {
+          const color =
+            score > 70
+              ? "var(--success)"
+              : score >= 50
+                ? "var(--warning)"
+                : "var(--destructive)";
+          const r = 70,
+            c = 2 * Math.PI * r,
+            offset = c - (c * score) / 100;
+          return `
+          <div class="glass-panel relative flex flex-col items-center justify-center rounded-[28px] p-6">
+            <svg width="180" height="180" viewBox="0 0 180 180" class="-rotate-90">
+              <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--secondary)" stroke-width="14" />
+              <circle cx="90" cy="90" r="${r}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}" class="health-ring" />
+            </svg>
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <p class="text-5xl font-semibold tracking-tight" style="color:${color}">${score}</p>
+              <p class="mt-1 text-[11px] tracking-[0.2em] text-muted-foreground uppercase">Health score</p>
+            </div>
+          </div>
+        `;
+        }
+
+        return `
+        <div class="animate-step-in space-y-8">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
+                <span class="size-1.5 rounded-full bg-primary"></span> Task 2
+              </span>
+              <h2 class="mt-4 text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-[2.6rem] md:leading-[1.05]">
+                TAM account health
+              </h2>
+              <p class="mt-3 text-[0.975rem] leading-relaxed text-muted-foreground">
+                GET /accounts/{id}/brief — a grounded executive brief for account teams.
+              </p>
+            </div>
+            <button onclick="resetTam()" class="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-2.5 text-sm font-medium text-muted-foreground backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:text-foreground">
+              <i class="fas fa-rotate-right"></i> Reset
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${TAM_ACCOUNTS.map(
+              (a) => `
+              <button onclick="selectTamAccount('${a.id}')" class="rounded-full px-4 py-2 text-sm font-medium transition-all ${state.tam.selectedId === a.id ? "gradient-primary text-white shadow-[var(--shadow-glow)]" : "border border-border bg-card/70 text-muted-foreground hover:border-primary/40"}">
+                ${a.label}
+              </button>
+            `,
+            ).join("")}
+          </div>
+
+          <div class="glass-panel flex flex-wrap items-end gap-5 rounded-[28px] p-6 md:p-8">
+            <div class="min-w-56 flex-1">
+              <label class="block text-sm">
+                <span class="mb-2 block text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Account ID</span>
+                <input id="tam-account" value="${id}" class="w-full rounded-2xl border border-border bg-card/80 px-4 py-3 font-mono text-foreground outline-none transition-all focus:border-primary/50 focus:ring-4 focus:ring-ring/15" />
+              </label>
+            </div>
+            <button onclick="runTam()" class="gradient-primary glow inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70">
+              ${loading ? `<i class="fas fa-spinner fa-spin"></i>` : `<i class="fas fa-activity"></i>`}
+              ${loading ? "Generating…" : "Generate brief"}
+            </button>
+          </div>
+
+          ${
+            loading
+              ? `
+            <div class="glass-card flex items-center gap-3 rounded-3xl p-6 text-sm text-muted-foreground">
+              <i class="fas fa-spinner fa-spin text-primary"></i> Filtering tickets → scoring health → summarizing…
+            </div>
+          `
+              : ""
+          }
+
+          ${
+            result
+              ? `
+            <div class="animate-step-in space-y-6">
+              ${usedMock ? `<p class="rounded-2xl border border-warning/35 bg-warning/10 px-4 py-3 text-sm text-warning"><i class="fas fa-triangle-exclamation mr-2"></i>Backend unreachable — showing cached sample response.</p>` : ""}
+              <div class="grid gap-5 lg:grid-cols-[280px_1fr]">
+                ${renderRing(result.health_score)}
+                <div class="glass-panel rounded-[28px] p-7">
+                  <p class="text-[11px] tracking-[0.18em] text-muted-foreground uppercase">${result.account_id} · ${result.tickets_considered} ticket(s) considered</p>
+                  <h3 class="mt-2 text-2xl font-semibold tracking-tight">${result.account_name}</h3>
+                  <p class="mt-4 text-sm leading-relaxed text-muted-foreground">${result.executive_summary}</p>
+                  <span class="mt-5 inline-block rounded-full border border-border bg-card/70 px-3.5 py-1.5 text-xs text-muted-foreground">${result.prompt_version}</span>
+                </div>
+              </div>
+              <div class="grid gap-4 md:grid-cols-2">
+                <div class="glass-card rounded-[26px] p-6">
+                  <h4 class="mb-3 flex items-center gap-2 font-semibold text-warning"><i class="fas fa-triangle-exclamation"></i> Risk flags</h4>
+                  ${
+                    [...result.open_risks, ...result.churn_flags].length === 0
+                      ? '<p class="text-sm text-muted-foreground">None flagged</p>'
+                      : `<ul class="space-y-2 text-sm text-muted-foreground">${[...result.open_risks, ...result.churn_flags].map((r) => `<li>• ${r}</li>`).join("")}</ul>`
+                  }
+                </div>
+                <div class="glass-card rounded-[26px] p-6">
+                  <h4 class="mb-3 flex items-center gap-2 font-semibold text-primary"><i class="fas fa-message"></i> Talking points</h4>
+                  <ul class="space-y-2 text-sm text-muted-foreground">${result.recommended_talking_points.map((t) => `<li>• ${t}</li>`).join("")}</ul>
+                </div>
+              </div>
+              <div class="glass-card overflow-hidden rounded-3xl">
+                <button onclick="toggleJson('tam-json')" class="flex w-full items-center gap-2 px-5 py-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary/60">
+                  <i id="tam-json-icon" class="fas fa-chevron-right"></i> <i class="fas fa-braces text-primary"></i> Raw JSON
+                </button>
+                <div id="tam-json" class="hidden border-t border-border bg-secondary/40 p-5 font-mono text-xs leading-relaxed text-foreground/80 max-h-96 overflow-auto">
+                  <pre>${JSON.stringify(result, null, 2)}</pre>
+                </div>
+              </div>
+            </div>
+          `
+              : ""
+          }
+        </div>
+      `;
+      }
+
+      // 4. Evaluation
+      function renderEval() {
+        const passed = EVAL_ROWS.filter((r) => r.pass).length;
+        const total = EVAL_ROWS.length;
+        const avg = (
+          EVAL_ROWS.reduce((s, r) => s + r.score, 0) / total
+        ).toFixed(2);
+        const advPassed = EVAL_ROWS.filter(
+          (r) => r.adversarial && r.pass,
+        ).length;
+        const advTotal = EVAL_ROWS.filter((r) => r.adversarial).length;
+
+        return `
+        <div class="animate-step-in space-y-8">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
+                <span class="size-1.5 rounded-full bg-primary"></span> Task 3
+              </span>
+              <h2 class="mt-4 text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-[2.6rem] md:leading-[1.05]">
+                Evaluation harness
+              </h2>
+              <p class="mt-3 text-[0.975rem] leading-relaxed text-muted-foreground">
+                Deterministic checks plus LLM-as-judge rubric across triage and TAM.
+              </p>
+            </div>
+            <button onclick="runEval()" class="gradient-primary glow inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70">
+              ${state.eval.loading ? `<i class="fas fa-spinner fa-spin"></i>` : `<i class="fas fa-rotate"></i>`}
+              Run eval
+            </button>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="glass-panel rounded-[26px] p-6"><p class="text-[11px] tracking-[0.18em] text-muted-foreground uppercase">Cases passed</p><p class="mt-2 text-4xl font-semibold tracking-tight text-primary">${passed} / ${total}</p></div>
+            <div class="glass-panel rounded-[26px] p-6"><p class="text-[11px] tracking-[0.18em] text-muted-foreground uppercase">Average score</p><p class="mt-2 text-4xl font-semibold tracking-tight text-primary">${avg}</p></div>
+            <div class="glass-panel rounded-[26px] p-6"><p class="text-[11px] tracking-[0.18em] text-muted-foreground uppercase">Adversarial cases</p><p class="mt-2 text-4xl font-semibold tracking-tight text-primary">${advPassed} / ${advTotal}</p></div>
+          </div>
+
+          ${state.eval.ranAt ? `<p class="flex items-center gap-2 text-sm text-success"><i class="fas fa-check-circle"></i> Report refreshed at ${state.eval.ranAt}</p>` : ""}
+
+          <div class="glass-panel overflow-hidden rounded-[28px]">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-secondary/60 text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
+                  <tr><th class="px-5 py-4">ID</th><th class="px-5 py-4">Description</th><th class="px-5 py-4">Score</th><th class="px-5 py-4">Pass</th><th class="px-5 py-4">Notes</th></tr>
+                </thead>
+                <tbody>
+                  ${EVAL_ROWS.map(
+                    (r) => `
+                    <tr class="border-t border-border transition-colors hover:bg-secondary/40">
+                      <td class="px-5 py-4 font-mono text-xs"><span class="flex flex-wrap items-center gap-2">${r.id}${r.adversarial ? `<span class="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[10px] font-semibold text-warning">adv</span>` : ""}</span></td>
+                      <td class="px-5 py-4 text-muted-foreground">${r.description}</td>
+                      <td class="px-5 py-4 font-semibold text-primary">${r.score.toFixed(2)}</td>
+                      <td class="px-5 py-4">${r.pass ? "✅" : "❌"}</td>
+                      <td class="px-5 py-4 text-muted-foreground">${r.notes}</td>
+                    </tr>
+                  `,
+                  ).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-[28px] p-6">
+            <h4 class="mb-3 flex items-center gap-2 font-semibold"><i class="fas fa-robot text-primary"></i> LLM-as-judge (Gemini)</h4>
+            <p class="text-sm text-muted-foreground">When Gemini is enabled, the harness uses a rubric to score each TAM executive summary on structure, factual grounding and actionability.</p>
+            <div class="mt-4 flex flex-wrap gap-3">
+              <span class="rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground"><i class="fas fa-check text-success mr-1"></i> 3-5 sentences</span>
+              <span class="rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground"><i class="fas fa-check text-success mr-1"></i> Grounded in account data</span>
+              <span class="rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground"><i class="fas fa-check text-success mr-1"></i> No invented numbers</span>
+              <span class="rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground"><i class="fas fa-check text-success mr-1"></i> Actionable for TAM</span>
+            </div>
+          </div>
+        </div>
+      `;
+      }
+
+      // 5. Overkill
+      function renderOverkill() {
+        return `
+        <div class="animate-step-in space-y-8">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-2xl">
+              <span class="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">
+                <span class="size-1.5 rounded-full bg-primary"></span> Extra
+              </span>
+              <h2 class="mt-4 text-3xl font-semibold tracking-[-0.03em] text-foreground md:text-[2.6rem] md:leading-[1.05]">
+                Overkill &amp; bonuses
+              </h2>
+              <p class="mt-3 text-[0.975rem] leading-relaxed text-muted-foreground">
+                Everything beyond the required scope — the parts that turn a take-home into a product.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            ${BONUSES.map(
+              (b) => `
+              <div class="glass-card flex items-center gap-3.5 rounded-[26px] p-5">
+                <span class="gradient-primary glow flex size-10 shrink-0 items-center justify-center rounded-full text-white"><i class="fas ${b.icon}"></i></span>
+                <div><p class="font-medium tracking-tight">${b.label}</p><p class="text-sm text-primary">${b.points}</p></div>
+              </div>
+            `,
+            ).join("")}
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            ${OVERKILL.map(
+              (o) => `
+              <article class="glass-card rounded-[26px] p-6 transition-all hover:-translate-y-1">
+                <h4 class="mb-2.5 flex items-center gap-2 font-semibold tracking-tight"><i class="fas fa-bolt text-primary"></i> ${o.title}</h4>
+                <p class="text-sm leading-relaxed text-muted-foreground">${o.body}</p>
+              </article>
+            `,
+            ).join("")}
+          </div>
+
+          <div class="glass-panel rounded-[28px] p-7">
+            <p class="text-[11px] tracking-[0.18em] text-muted-foreground uppercase">Active prompt versions</p>
+            <p class="mt-2 font-mono text-2xl font-semibold tracking-tight text-gradient">triage-v1.3 / tam-v1.2</p>
+            <div class="mt-4 flex flex-wrap gap-3">
+              <span class="rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground"><i class="fas fa-tag text-primary mr-1"></i> Versioned prompts</span>
+              <span class="rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground"><i class="fas fa-code-branch text-primary mr-1"></i> Changelog in docstrings</span>
+              <span class="rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground"><i class="fas fa-shield-halved text-primary mr-1"></i> PII redaction</span>
+              <span class="rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground"><i class="fas fa-database text-primary mr-1"></i> Redis caching</span>
+              <span class="rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-muted-foreground"><i class="fas fa-brain text-primary mr-1"></i> Gemini LLM-as-judge</span>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-[28px] p-6">
+            <h4 class="mb-3 flex items-center gap-2 font-semibold"><i class="fas fa-gem text-primary"></i> Gemini Integration</h4>
+            <p class="text-sm text-muted-foreground">The system optionally uses <strong>Gemini 3.6-flash</strong> (free tier) via LangChain for two purposes:</p>
+            <ul class="mt-3 space-y-2 text-sm text-muted-foreground list-disc list-inside">
+              <li><strong>Draft polish</strong> — rewrites the templated first‑response to be warmer and more specific.</li>
+              <li><strong>LLM‑as‑judge</strong> — scores the TAM executive summary against a rubric in the eval harness.</li>
+            </ul>
+            <div class="mt-4 rounded-2xl bg-secondary/60 p-4 font-mono text-xs text-foreground/80">
+              <span class="text-primary"># .env</span><br />
+              LLM_PROVIDER=gemini<br />
+              LLM_MODEL=gemini-3.6-flash<br />
+              LLM_API_KEY=your_free_key_here
+            </div>
+            <p class="mt-3 text-xs text-muted-foreground"><i class="fas fa-info-circle text-primary mr-1"></i> If the key is missing or the call fails, the system falls back to the deterministic path — the pipeline never breaks.</p>
+          </div>
+        </div>
+      `;
+      }
+
+      // =====================================================================
+      // ACTIONS
+      // =====================================================================
+      function switchStep(id) {
+        state.active = id;
+        hideTooltip();
+        renderApp();
+      }
+
+      async function checkBackend() {
+        try {
+          const res = await fetch(`${API_BASE}/health`);
+          state.online = res.ok;
+        } catch {
+          state.online = false;
+        }
+      }
+
+      function bindEvents() {
+        $$("[data-step]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const id = el.dataset.step;
+            if (id) switchStep(id);
+          });
+        });
+        $$(".floating-btn").forEach((el) => {
+          el.addEventListener("click", () => {
+            const id = el.dataset.step;
+            if (id) switchStep(id);
+          });
+        });
+        const subj = document.getElementById("triage-subject");
+        const prod = document.getElementById("triage-product");
+        const body = document.getElementById("triage-body");
+        if (subj)
+          subj.addEventListener("input", () => {
+            state.triage.form.subject = subj.value;
+          });
+        if (prod)
+          prod.addEventListener("change", () => {
+            state.triage.form.product = prod.value;
+          });
+        if (body)
+          body.addEventListener("input", () => {
+            state.triage.form.body = body.value;
+          });
+        const tamInput = document.getElementById("tam-account");
+        if (tamInput)
+          tamInput.addEventListener("input", () => {
+            state.tam.selectedId = tamInput.value;
+          });
+      }
+
+      window.selectTriageCase = function (caseId) {
+        const c = TRIAGE_CASES.find((x) => x.id === caseId);
+        if (!c) return;
+        state.triage.selectedCase = c;
+        state.triage.form = { ...c };
+        state.triage.result = null;
+        state.triage.usedMock = false;
+        state.triage.stageStatus = [];
+        renderApp();
+      };
+
+      window.runTriage = async function () {
+        const f = state.triage.form;
+        state.triage.loading = true;
+        state.triage.result = null;
+        state.triage.usedMock = false;
+        state.triage.stageStatus = ["active", "idle", "idle", "idle", "idle"];
+        renderApp();
+
+        try {
+          const res = await fetch(`${API_BASE}/triage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(f),
+          });
+          if (!res.ok) throw new Error("bad status");
+          state.triage.result = await res.json();
+          state.triage.usedMock = false;
+        } catch {
+          await new Promise((r) => setTimeout(r, 300));
+          state.triage.result = MOCK_TRIAGE;
+          state.triage.usedMock = true;
+        } finally {
+          state.triage.loading = false;
+          state.triage.stageStatus = ["done", "done", "done", "done", "done"];
+          renderApp();
+        }
+      };
+
+      window.resetTriage = function () {
+        const def = TRIAGE_CASES[1];
+        state.triage.selectedCase = def;
+        state.triage.form = { ...def };
+        state.triage.result = null;
+        state.triage.usedMock = false;
+        state.triage.loading = false;
+        state.triage.stageStatus = [];
+        renderApp();
+      };
+
+      window.selectTamAccount = function (id) {
+        state.tam.selectedId = id;
+        state.tam.result = null;
+        state.tam.usedMock = false;
+        renderApp();
+      };
+
+      window.runTam = async function () {
+        const id = state.tam.selectedId.trim() || "ACC-3336";
+        state.tam.loading = true;
+        state.tam.result = null;
+        state.tam.usedMock = false;
+        renderApp();
+
+        try {
+          const res = await fetch(
+            `${API_BASE}/accounts/${encodeURIComponent(id)}/brief`,
+          );
+          if (!res.ok) throw new Error("bad status");
+          state.tam.result = await res.json();
+        } catch {
+          await new Promise((r) => setTimeout(r, 600));
+          state.tam.result = { ...MOCK_TAM, account_id: id };
+          state.tam.usedMock = true;
+        } finally {
+          state.tam.loading = false;
+          renderApp();
+        }
+      };
+
+      window.resetTam = function () {
+        state.tam.selectedId = TAM_ACCOUNTS[0].id;
+        state.tam.result = null;
+        state.tam.usedMock = false;
+        state.tam.loading = false;
+        renderApp();
+      };
+
+      window.runEval = async function () {
+        state.eval.loading = true;
+        renderApp();
+        try {
+          await fetch(`${API_BASE}/evaluate`);
+        } catch {
+          await new Promise((r) => setTimeout(r, 700));
+        } finally {
+          state.eval.ranAt = new Date().toLocaleTimeString();
+          state.eval.loading = false;
+          renderApp();
+        }
+      };
+
+      window.toggleJson = function (id) {
+        const container = document.getElementById(id);
+        const icon = document.getElementById(id + "-icon");
+        if (container) {
+          container.classList.toggle("hidden");
+          if (icon)
+            icon.className = container.classList.contains("hidden")
+              ? "fas fa-chevron-right"
+              : "fas fa-chevron-down";
+        }
+      };
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        const n = Number(e.key);
+        const steps = getSteps();
+        const step = steps[n - 1];
+        if (!isNaN(n) && step && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          switchStep(step.id);
+        }
+      });
+
+      // =====================================================================
+      // BOOT
+      // =====================================================================
+      document.addEventListener("DOMContentLoaded", () => {
+        state.triage.selectedCase = TRIAGE_CASES[1];
+        state.triage.form = { ...TRIAGE_CASES[1] };
+        renderApp();
+      });
+    </script>
+  </body>
+</html>

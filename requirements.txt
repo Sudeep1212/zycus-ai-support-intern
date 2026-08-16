@@ -1,0 +1,13 @@
+# Core (required) -- Mode 1, fully offline, no credentials
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+scikit-learn==1.5.2
+streamlit==1.38.0
+pytest==8.3.3
+python-dotenv==1.0.1
+
+# Optional (Mode 2 enrichment) -- uncomment what you enable via .env
+# google-generativeai==0.8.0   # LLM_PROVIDER=gemini
+# sentence-transformers==2.7.0 # RETRIEVAL_MODE=hybrid
+# redis==5.0.1                 # CACHE_BACKEND=redis
