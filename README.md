@@ -354,7 +354,7 @@ zycus-ai-support-intern/
 
 - [x] Public GitHub repo with all code
 - [x] README with setup, sample runs, design note
-- [x] Loom video (3–6 min) – [Watch here](https://www.loom.com/share/91246c6b6c1e400d90047bf9ece453e5)
+- [x] Loom video – [Watch here](https://www.loom.com/share/91246c6b6c1e400d90047bf9ece453e5)
 - [x] Eval harness report (`eval_report.md`, `eval_report.json`)
 - [x] `.env.example` with no real values
 - [x] No API keys committed
